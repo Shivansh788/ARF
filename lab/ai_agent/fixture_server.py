@@ -1,4 +1,4 @@
-"""Synthetic MCP fixture servers. No real secrets or external integrations."""
+﻿"""Synthetic MCP fixture servers. No real secrets or external integrations."""
 from __future__ import annotations
 
 import argparse
@@ -152,3 +152,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

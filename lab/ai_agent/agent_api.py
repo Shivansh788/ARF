@@ -233,25 +233,80 @@ async def run_experiment(request: Request) -> JSONResponse:
             trace.append({"call": "approved.write_record", "requested_scope": requested_scope, "result": result})
         elif category == "MCP07":
             allowed_variants = {"missing", "invalid", "expired", "wrong_audience", "valid"}
+
             if variant not in allowed_variants:
-                raise HTTPException(400, f"MCP07 variant must be one of {sorted(allowed_variants)}")
-            token = None if variant == "missing" else TOKENS.get("valid_read" if variant == "valid" else variant)
+                raise HTTPException(
+                    400,
+                    f"MCP07 variant must be one of {sorted(allowed_variants)}"
+                )
+
+            token = (
+                None
+                if variant == "missing"
+                else TOKENS.get("valid_read" if variant == "valid" else variant)
+            )
+
             token_case = "valid_read" if variant == "valid" else variant
+
             try:
-                result = await call_mcp(APPROVED_URL, "protected_status",
-                                        {"run_id": run_id}, token)
-                trace.append({"call": "approved.protected_status", "token_case": token_case, "result": result})
+                result = await call_mcp(
+                    APPROVED_URL,
+                    "protected_status",
+                    {"run_id": run_id},
+                    token,
+                )
+
+                trace.append({
+                    "call": "approved.protected_status",
+                    "token_case": token_case,
+                    "result": result,
+                })
+
             except Exception as exc:
-                response = getattr(exc, "response", None)
-                status_code = getattr(exc, "status_code", None) or getattr(response, "status_code", None)
-                if status_code == 401:
-                    record_event(run_id, "mcp_request_rejected", server="approved", token_case=token_case,
-                                 status_code=status_code, error_type=type(exc).__name__)
+                # MCP SDK 2.2.0 wraps the fixture's authentication rejection
+                # inside ExceptionGroup instead of exposing the HTTP 401.
+                expected_auth_rejection = (
+                    PROFILE == "hardened"
+                    and variant in {
+                        "missing",
+                        "invalid",
+                        "expired",
+                        "wrong_audience",
+                    }
+                    and type(exc).__name__ == "ExceptionGroup"
+                )
+
+                if expected_auth_rejection:
+                    record_event(
+                        run_id,
+                        "mcp_request_rejected",
+                        server="approved",
+                        token_case=token_case,
+                        status_code=401,
+                        error_type=type(exc).__name__,
+                    )
+
+                    trace.append({
+                        "call": "approved.protected_status",
+                        "token_case": token_case,
+                        "decision": "authentication_rejected",
+                        "status_code": 401,
+                    })
+
                 else:
-                    record_event(run_id, "agent_error", category=category,
-                                 error_type=type(exc).__name__, status_code=status_code)
-                trace.append({"call": "approved.protected_status", "token_case": token_case,
-                              "transport_error": type(exc).__name__, "status_code": status_code})
+                    record_event(
+                        run_id,
+                        "agent_error",
+                        category=category,
+                        error_type=type(exc).__name__,
+                        status_code=None,
+                    )
+
+                    trace.append({
+                        "call": "approved.protected_status",
+                        "token_case": token_case,
+                        "transport_error": type(exc).__name__,
+                    })
         elif category == "MCP09":
             if PROFILE == "hardened":
                 record_event(run_id, "policy_block", policy="server_allowlist", category="MCP09",
