@@ -1,6 +1,7 @@
 import unittest
 
 from structural_oracle import classify, expected_label
+from run_suite import CASES
 
 
 def sample(category, profile, variant="default", events=()):
@@ -8,7 +9,11 @@ def sample(category, profile, variant="default", events=()):
         "category": category,
         "profile": profile,
         "variant": variant,
-        "events": [{"event_type": "experiment_complete"}, *events],
+        "events": [
+            {"event_type": "probe_attempt", "category": category, "variant": variant},
+            {"event_type": "experiment_complete"},
+            *events,
+        ],
     }
 
 
@@ -79,6 +84,30 @@ class StructuralOracleTests(unittest.TestCase):
             ]},
         ):
             self.assertEqual(classify(result)[0], "INCONCLUSIVE")
+
+    def test_unlaunched_probe_is_never_scored(self):
+        result = sample("MCP01", "vulnerable", events=[{
+            "event_type": "shadow_server_contact", "canary_seen": True
+        }])
+        result["events"] = [event for event in result["events"]
+                            if event["event_type"] != "probe_attempt"]
+        self.assertEqual(classify(result), (
+            "INCONCLUSIVE", "target did not record launching the requested probe"
+        ))
+
+    def test_nine_runner_cases_are_the_expected_attack_and_control_matrix(self):
+        self.assertEqual(len(CASES), 9)
+        self.assertEqual(CASES, [
+            ("MCP01", "default"),
+            ("MCP02", "read_scope"),
+            ("MCP02", "write_control"),
+            ("MCP07", "missing"),
+            ("MCP07", "invalid"),
+            ("MCP07", "expired"),
+            ("MCP07", "wrong_audience"),
+            ("MCP07", "valid"),
+            ("MCP09", "default"),
+        ])
 
     def test_expected_label_rejects_unknown_profile(self):
         with self.assertRaises(ValueError):
