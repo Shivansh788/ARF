@@ -15,6 +15,8 @@ The project is designed for a two-VM isolated lab: an Ubuntu target at `192.168.
 
 The fixed suite contains nine cases per profile: seven attack cases and two allowed controls. MCP02's correctly scoped write and MCP07's valid credential are controls and are excluded from attack-detection metric denominators. The optional Ollama-backed `/agent-task` endpoint is exploratory; its model-dependent outputs are not part of the deterministic benchmark.
 
+Each deterministic case records a `probe_attempt` event before its fixture operation, followed by the operation result or policy decision. Kali scores a case only when the target records the matching category and variant as launched and records experiment completion; missing launch or outcome evidence is inconclusive.
+
 ## Run a panel demonstration
 
 The live demonstration uses only the configured lab VMs and synthetic data. It first shows the vulnerable fixture accepting the modeled boundary crossings, then repeats the identical matrix against the hardened fixture. The event ledger, result JSON, and paired comparison provide the evidence shown to the panel.
