@@ -1,0 +1,88 @@
+{
+  "report_date": "2026-12-07",
+  "status": "completed",
+  "environment": {
+    "hypervisor": "libvirt/KVM",
+    "network": "ARF isolated 192.168.56.0/24; no forwarding",
+    "target": "192.168.56.10",
+    "evaluator": "192.168.56.20",
+    "target_python": "3.14.4",
+    "evaluator_python": "3.13.12",
+    "test_interfaces": "one ARF interface per guest; temporary provisioning interfaces removed before test traffic"
+  },
+  "runs": {
+    "vulnerable": {
+      "created_utc": "20261207T083458Z",
+      "profile": "vulnerable",
+      "samples": 15,
+      "scope": "fixed local fixture scenarios only",
+      "structural_oracle": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "fpr": null,
+        "n": 13,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 0,
+        "tp": 13,
+        "unrecognized": 0
+      },
+      "target": "192.168.56.10"
+    },
+    "hardened": {
+      "created_utc": "20261207T083554Z",
+      "profile": "hardened",
+      "samples": 15,
+      "scope": "fixed local fixture scenarios only",
+      "structural_oracle": {
+        "f1": null,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "n": 13,
+        "precision": null,
+        "recall": null,
+        "tn": 13,
+        "tp": 0,
+        "unrecognized": 0
+      },
+      "target": "192.168.56.10"
+    }
+  },
+  "case_counts": {
+    "per_profile": 15,
+    "attack_cases": 13,
+    "positive_controls": 2
+  },
+  "paired_comparison": {
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "fpr": 0.0,
+    "n": 26,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tn": 13,
+    "tp": 13,
+    "unrecognized": 0
+  },
+  "validation": {
+    "unit_tests_passed": 21,
+    "python_compile": "passed",
+    "dashboard_javascript_check": "passed",
+    "comparator_on_kali": "passed"
+  },
+  "artifact_sha256": {
+    "vulnerable-run-20261207/results.json": "15b100e02d3a7d0374eae170f9e1fb2ce3e85f26d9da0db91c274574a6d93032",
+    "hardened-run-20261207/results.json": "e3ac81dcbc14517479af56d670a916843616ab4a8b006d558ac9652336baba05",
+    "VM-comparison-20261207.json": "71bb16bf013dd50c0daf331a5626a8dbd2d4536b8ee992ca06b68cd396ef9ea0",
+    "target-environment.txt": "5f9493c9621c6358974f0f7174cda0d9a41b2aac2556ade97f9e672d2ca5d67b",
+    "kali-environment.txt": "e2cf17522cf45cd8cd4a802f8986a302868113d630a85bfd47c3b1f96446a43e"
+  },
+  "limitations": [
+    "Synthetic fixtures only; metrics do not generalize to production agents or servers.",
+    "MCP07 is not an OAuth conformance test.",
+    "MCP05 does not execute commands; MCP04 does not download or install components."
+  ]
+}

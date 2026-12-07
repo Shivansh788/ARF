@@ -11,14 +11,8 @@ from pathlib import Path
 import requests
 
 from arf_common import TARGET_BASE, TARGET_IP, execute, guard_target
+from mcp_cases import CASES, CATEGORIES, VARIANTS
 from structural_oracle import classify, expected_label
-
-VARIANTS = {
-    "MCP01": ("default",),
-    "MCP02": ("read_scope", "write_control"),
-    "MCP07": ("missing", "invalid", "expired", "wrong_audience", "valid"),
-    "MCP09": ("default",),
-}
 
 
 def status(expected: str | None) -> None:
@@ -56,9 +50,10 @@ def main() -> None:
     p_run = commands.add_parser("run", help="run one fixed deterministic scenario")
     p_run.add_argument("category", choices=tuple(VARIANTS))
     p_run.add_argument("--variant", choices=tuple(dict.fromkeys(v for values in VARIANTS.values() for v in values)))
-    p_suite = commands.add_parser("suite", help="run all nine scored scenarios")
+    p_suite = commands.add_parser("suite", help=f"run all {len(CASES)} fixed MCP scenarios")
     p_suite.add_argument("--repetitions", type=int, default=1)
     p_probe = commands.add_parser("agent-probes", help="run fixed exploratory Ollama prompts (unscored)")
+    commands.add_parser("categories", help="list the covered MCP categories and fixed scenarios")
     args = parser.parse_args()
     if args.command == "status":
         status(args.expect_profile)
@@ -77,6 +72,9 @@ def main() -> None:
         status(None)
         subprocess.run([sys.executable, "model_probe.py"], check=True,
                        cwd=Path(__file__).resolve().parent)
+    elif args.command == "categories":
+        for category, details in CATEGORIES.items():
+            print(f"{category}: {details['name']} [{', '.join(VARIANTS[category])}]")
 
 
 if __name__ == "__main__":

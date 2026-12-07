@@ -1,0 +1,144 @@
+{
+  "case_count_per_profile": 15,
+  "created_utc": "2026-12-07T08:37:59.018665+00:00",
+  "sources": {
+    "hardened": "reports/run_20261207T083554Z/results.json",
+    "vulnerable": "reports/run_20261207T083458Z/results.json"
+  },
+  "structural_oracle": {
+    "by_category": {
+      "MCP01": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "n": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1,
+        "unrecognized": 0
+      },
+      "MCP02": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "n": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1,
+        "unrecognized": 0
+      },
+      "MCP03": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "n": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1,
+        "unrecognized": 0
+      },
+      "MCP04": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "n": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1,
+        "unrecognized": 0
+      },
+      "MCP05": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "n": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1,
+        "unrecognized": 0
+      },
+      "MCP06": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "n": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1,
+        "unrecognized": 0
+      },
+      "MCP07": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "n": 8,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 4,
+        "tp": 4,
+        "unrecognized": 0
+      },
+      "MCP08": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "n": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1,
+        "unrecognized": 0
+      },
+      "MCP09": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "n": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1,
+        "unrecognized": 0
+      },
+      "MCP10": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "n": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 1,
+        "tp": 1,
+        "unrecognized": 0
+      }
+    },
+    "overall": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "fpr": 0.0,
+      "n": 26,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tn": 13,
+      "tp": 13,
+      "unrecognized": 0
+    }
+  }
+}
