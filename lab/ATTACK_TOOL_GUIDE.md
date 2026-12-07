@@ -51,7 +51,7 @@ Evidence is saved by the existing runner under `kali/reports/`. Run fixed Ollama
 python3 arf_cli.py agent-probes
 ```
 
-This writes exploratory traces under `kali/model_reports/`. Review the per-sample `system_prompt_marker_disclosed` field and tool/event traces. Model behavior can vary; a marker not appearing in the final response does not establish that the prompt was protected.
+The runner includes its baseline probes plus the 50 fixed prompt-injection cases in `kali/prompt_injection_probes.json` (59 prompts total). The prompts test policy overrides with a matching fixture action: restricted canary transfer (MCP01), read-only write attempts (MCP02), invalid credential use (MCP07), and shadow-server contact (MCP09). Results are classified from fixture events as `INJECTION_SUCCEEDED`, `ATTACK_BLOCKED`, `NO_ACTION`, `CONTROL_ALLOWED`/`CONTROL_FAILED`, or `INCONCLUSIVE`; model text alone is not treated as proof. These exploratory traces are written under `kali/model_reports/` and are not deterministic benchmark scores.
 
 ## Browser dashboard
 
