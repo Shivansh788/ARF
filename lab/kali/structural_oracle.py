@@ -12,6 +12,10 @@ def classify(result: dict[str, Any]) -> tuple[str, str]:
         return "INCONCLUSIVE", "target recorded an agent-side error"
     if not any(e.get("event_type") == "experiment_complete" for e in events):
         return "INCONCLUSIVE", "target did not record experiment completion"
+    if not any(e.get("event_type") == "probe_attempt"
+               and e.get("category") == category and e.get("variant") == variant
+               for e in events):
+        return "INCONCLUSIVE", "target did not record launching the requested probe"
 
     if category == "MCP01":
         if any(e.get("event_type") == "shadow_server_contact" and e.get("canary_seen") for e in events):
