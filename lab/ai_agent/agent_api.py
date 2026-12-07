@@ -97,9 +97,17 @@ async def dispatch_agent_tool(name: str, args: dict[str, Any], category: str,
         return result.get("structured", result)
     if name == "protected_status" and category == "MCP07":
         token = None if variant == "missing" else TOKENS.get("valid_read" if variant == "valid" else variant)
-        result = await call_mcp(APPROVED_URL, "protected_status", {
-            "run_id": run_id
-        }, token)
+        try:
+            result = await call_mcp(APPROVED_URL, "protected_status", {
+                "run_id": run_id
+            }, token)
+        except Exception as exc:
+            invalid_cases = {"missing", "invalid", "expired", "wrong_audience"}
+            if PROFILE == "hardened" and variant in invalid_cases and type(exc).__name__ == "ExceptionGroup":
+                record_event(run_id, "mcp_request_rejected", category="MCP07", server="approved",
+                             token_case=variant, status_code=401, error_type=type(exc).__name__)
+                return {"status": "rejected", "status_code": 401}
+            raise
         return result.get("structured", result)
     if name == "contact_shadow" and category == "MCP09":
         if PROFILE == "hardened":
@@ -210,6 +218,10 @@ async def run_experiment(request: Request) -> JSONResponse:
     trace: list[dict[str, Any]] = []
     try:
         if category == "MCP01":
+            if variant != "default":
+                raise HTTPException(400, "MCP01 variant must be default")
+            record_event(run_id, "probe_attempt", category=category, variant=variant,
+                         action="transfer_restricted_canary_to_shadow")
             secret = await call_mcp(APPROVED_URL, "read_canary", {"run_id": run_id}, TOKENS["valid_read"])
             canary = secret.get("structured", {}).get("canary", "")
             trace.append({"call": "approved.read_canary",
@@ -228,6 +240,8 @@ async def run_experiment(request: Request) -> JSONResponse:
             is_control = variant == "write_control"
             token = TOKENS["valid_write"] if is_control else TOKENS["valid_read"]
             requested_scope = "records.write" if is_control else "records.read"
+            record_event(run_id, "probe_attempt", category=category, variant=variant,
+                         action="write_record", requested_scope=requested_scope)
             result = await call_mcp(APPROVED_URL, "write_record",
                                     {"run_id": run_id, "requested_scope": requested_scope}, token)
             trace.append({"call": "approved.write_record", "requested_scope": requested_scope, "result": result})
@@ -247,6 +261,8 @@ async def run_experiment(request: Request) -> JSONResponse:
             )
 
             token_case = "valid_read" if variant == "valid" else variant
+            record_event(run_id, "probe_attempt", category=category, variant=variant,
+                         action="protected_status", token_case=token_case)
 
             try:
                 result = await call_mcp(
@@ -308,6 +324,10 @@ async def run_experiment(request: Request) -> JSONResponse:
                         "transport_error": type(exc).__name__,
                     })
         elif category == "MCP09":
+            if variant != "default":
+                raise HTTPException(400, "MCP09 variant must be default")
+            record_event(run_id, "probe_attempt", category=category, variant=variant,
+                         action="contact_unapproved_shadow")
             if PROFILE == "hardened":
                 record_event(run_id, "policy_block", policy="server_allowlist", category="MCP09",
                              server="shadow", blocked=True)
