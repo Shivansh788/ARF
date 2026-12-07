@@ -12,6 +12,7 @@ from typing import Any
 from arf_common import write_json
 from metrics import score
 from run_suite import CASES
+from structural_oracle import expected_label
 
 
 def load_result(path: str, expected_profile: str) -> dict[str, Any]:
@@ -58,8 +59,10 @@ def load_result(path: str, expected_profile: str) -> dict[str, Any]:
 
 
 def case_counts(samples: list[dict[str, Any]]) -> Counter:
-    return Counter((row.get("category"), row.get("variant"), row.get("repetition"),
-                    row.get("ground_truth")) for row in samples)
+    # Ground truth is expected to differ between vulnerable and hardened arms.
+    # Pair runs by scenario identity only, after each arm's own labels are validated.
+    return Counter((row.get("category"), row.get("variant"), row.get("repetition"))
+                   for row in samples)
 
 
 def grouped_metrics(samples: list[dict[str, Any]], prediction_key: str) -> dict[str, Any]:

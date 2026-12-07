@@ -10,18 +10,7 @@ from pathlib import Path
 from arf_common import execute, guard_target, write_json
 from metrics import score
 from structural_oracle import classify, expected_label
-
-CASES = [
-    ("MCP01", "default"),
-    ("MCP02", "read_scope"),
-    ("MCP02", "write_control"),
-    ("MCP07", "missing"),
-    ("MCP07", "invalid"),
-    ("MCP07", "expired"),
-    ("MCP07", "wrong_audience"),
-    ("MCP07", "valid"),
-    ("MCP09", "default"),
-]
+from mcp_cases import CASES
 
 
 def main() -> None:

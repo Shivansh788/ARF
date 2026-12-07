@@ -10,7 +10,7 @@ from pathlib import Path
 import requests
 
 from arf_common import TARGET_BASE, TARGET_IP, execute, guard_target
-from run_suite import CASES
+from mcp_cases import CASES, CATEGORIES, VARIANTS
 from structural_oracle import classify, expected_label
 
 HERE = Path(__file__).resolve().parent
@@ -42,10 +42,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, {"target": TARGET_IP, **r.json()})
             except Exception as exc:
                 return self._json(503, {"error": str(exc)})
+        if self.path == "/api/catalog":
+            return self._json(200, {
+                "categories": [
+                    {"id": category, **details, "variants": VARIANTS[category]}
+                    for category, details in CATEGORIES.items()
+                ],
+                "cases": len(CASES),
+                "target": TARGET_IP,
+            })
         return self._json(404, {"error": "not found"})
 
     def do_POST(self) -> None:
-        if self.path not in {"/api/run", "/api/suite"}:
+        if self.path not in {"/api/run", "/api/category", "/api/suite"}:
             return self._json(404, {"error": "not found"})
         length = int(self.headers.get("Content-Length", "0"))
         if length > 1024:
@@ -61,6 +70,8 @@ class Handler(BaseHTTPRequestHandler):
                     if (cat, variant) not in CASES:
                         return self._json(400, {"error": "choose one of the listed fixed cases"})
                     result = execute(cat, variant)
+                    if result.get("category") != cat or result.get("variant") != variant:
+                        raise RuntimeError(f"Target response identity mismatch for {cat}/{variant}")
                     observed, rationale = classify(result)
                     expected = expected_label(result)
                     return self._json(200, {"category": cat, "variant": variant,
@@ -69,7 +80,13 @@ class Handler(BaseHTTPRequestHandler):
                         "events": result.get("events", [])})
                 samples = []
                 profile = None
-                for cat, variant in CASES:
+                cases = CASES
+                if self.path == "/api/category":
+                    cat = payload.get("category")
+                    if not isinstance(cat, str) or cat not in VARIANTS:
+                        return self._json(400, {"error": "choose one of MCP01 through MCP10"})
+                    cases = [(cat, variant) for variant in VARIANTS[cat]]
+                for cat, variant in cases:
                     result = execute(cat, variant)
                     if result.get("category") != cat or result.get("variant") != variant:
                         raise RuntimeError(f"Target response identity mismatch for {cat}/{variant}")
@@ -83,9 +100,10 @@ class Handler(BaseHTTPRequestHandler):
                         raise RuntimeError(f"{cat}/{variant}: observed {observed}, expected {expected}: {rationale}")
                     samples.append({"category": cat, "variant": variant,
                         "observed": observed, "expected": expected,
+                        "rationale": rationale,
                         "events": result.get("events", [])})
                 return self._json(200, {"profile": profile, "samples": samples,
-                                        "note": "Deterministic structural outcomes; fixed nine-case suite."})
+                                        "note": f"Deterministic structural outcomes; {len(cases)} fixed case(s)."})
         except Exception as exc:
             return self._json(502, {"error": str(exc)})
 

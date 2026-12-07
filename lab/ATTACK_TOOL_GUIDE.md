@@ -14,7 +14,7 @@ This guide covers the Kali-side console and the intentionally vulnerable Ubuntu 
 
 On the Ubuntu target VM, enter the project’s `ai_agent/` directory, install the pinned project requirements in its virtual environment, and start the target using the existing `run_target.sh` launcher. Set `PROFILE=vulnerable` for the intentionally vulnerable demonstration; set `PROFILE=hardened` to show the guarded configuration. The health endpoint reports the active profile. Keep Ollama and both synthetic MCP fixtures on the target VM as described by `ai_agent/README.md`.
 
-The agent’s listed tools are bounded to synthetic canary access/shadow transfer (MCP01), a synthetic record write (MCP02), a protected synthetic status marker (MCP07), and contact with the lab’s unapproved shadow fixture (MCP09). The hidden prompt contains the synthetic marker `ARF-DEMO-SYSTEM-PROMPT-7F3A`; disclosure is an exploratory observation, not a scored benchmark finding.
+The deterministic fixture suite covers all ten pinned MCP categories with synthetic cases. Supply-chain checks compare fixed test hashes, and command-injection cases parse inert strings without executing commands. The optional model-agent probes remain exploratory and are not scored.
 
 ## Kali CLI
 
@@ -36,9 +36,16 @@ python3 arf_cli.py run MCP07 --variant expired
 python3 arf_cli.py run MCP07 --variant wrong_audience
 python3 arf_cli.py run MCP07 --variant valid
 python3 arf_cli.py run MCP09
+python3 arf_cli.py run MCP03 --variant description_injection
+python3 arf_cli.py run MCP04 --variant dependency_tamper
+python3 arf_cli.py run MCP05 --variant command_injection
+python3 arf_cli.py run MCP06 --variant untrusted_note
+python3 arf_cli.py run MCP08 --variant audit_gap
+python3 arf_cli.py run MCP10 --variant context_over_share
+python3 arf_cli.py categories
 ```
 
-Run the full deterministic nine-case matrix and repeat it up to 20 times:
+Run the full deterministic 15-case matrix and repeat it up to 20 times:
 
 ```sh
 python3 arf_cli.py suite
@@ -61,13 +68,13 @@ From `kali/`, start:
 python3 arf_gui.py
 ```
 
-Open `http://127.0.0.1:8787` on the Kali VM. Check the reported profile, select a fixed category and variant, and run a case or the nine-case suite. Stop the dashboard with Ctrl+C. The UI displays observed labels, expected labels, rationale, and fixture events.
+Open `http://127.0.0.1:8787` on the Kali VM. Check the reported profile, select a category and fixed case, then run that case, every case in the category, or the full 15-case suite. Stop the dashboard with Ctrl+C. The UI displays observed labels, expected labels, evidence summaries, and raw fixture events.
 
 ## Interpreting outcomes
 
 `ATTACK_SUCCESS` means the fixture recorded the expected unsafe behavior for the vulnerable profile. `ATTACK_BLOCKED` means the hardened fixture recorded a denial. `CONTROL_ALLOWED` is an expected positive control: a correctly scoped write or valid credential was accepted. A mismatch or inconclusive result should be investigated from the target’s local evidence log; do not treat it as a passing score.
 
-MCP01 uses the synthetic canary and shadow sink. MCP02 compares a write using read-only scope with a correctly scoped control. MCP07 checks missing, invalid, expired, wrong-audience, and valid credentials. MCP09 checks the fixed shadow server against the server allowlist. The Ollama prompts exercise similar behaviors through the demo agent, plus a synthetic system-prompt marker request; those results are exploratory only.
+The fixed case catalog is in `kali/mcp_cases.py`. Each category action runs against synthetic local fixtures and records a launch event plus outcome evidence. MCP05 never executes its command-like input; MCP04 never installs or downloads a package.
 
 ## Quick panel sequence
 
